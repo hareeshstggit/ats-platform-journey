@@ -186,4 +186,5 @@ and report:
 - Any implementation bugs found (describe file:line, expected vs actual — do NOT fix them)
 - Any missing coverage rows from the matrix above
 
-Commit tests on the same branch as the implementation.
+Paste the pytest summary line; state UNVERIFIED for any check you did not run.
+Leave tests uncommitted on the implementation branch (the main loop commits; do not push). Do not dispatch other agents (never self-dispatch principal-reviewer or any test agent); do not create a PR. Report back only.

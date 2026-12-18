@@ -81,8 +81,13 @@ A server restart is cheap. Shipping a fix that isn't live is not. This step is n
    Direct HTTP against `http://localhost:8000`.
 2. **Auth**: Obtain a real JWT via `POST /api/v1/auth/login` (or `/auth/login/otp-verify`
    if OTP flow) at fixture time. Never hardcode tokens.
-3. **Isolation**: Each test that mutates state (creates/updates/deletes) must either
-   tear down after itself OR use a unique-per-run identifier (uuid4 prefix on names/emails).
+3. **Isolation and cleanup (binding, CLAUDE.md RV-40)**: every test that creates data deletes it
+   before exit, pass or fail, in a `finally` or a `yield`-fixture teardown, and every created named entity
+   (positions, candidates) carries the identifiable prefix `FT-<TestName>-<uuid4_short>` so stale rows can be
+   found and purged; other rows are cleaned up through the FK order. Before the suite, count leftover `FT-%` rows as the owner role, never `ats_app` (RLS
+   silently returns 0), and purge first; soft-delete where `deleted_at` exists, else hard-delete in
+   CLAUDE.md Rule 5's FK-safe order. After teardown, assert the primary entity is gone. Never delete an
+   entity merely referenced by a test fixture, only entities this run created.
 4. **No shared mutable state** between test functions — each test owns its setup/teardown.
 5. **File marker**: `pytestmark = pytest.mark.functional` — keeps functional tests
    runnable independently: `pytest -m functional`.
@@ -211,5 +216,6 @@ After all test functions execute:
 4. If all PASS: `[CLEAR FOR INTEGRATION]` marker.
 
 Write test file to `backend/app/modules/<module>/tests/test_functional_<endpoint>.py`.
-Commit on same branch as implementation (`pytestmark = pytest.mark.functional` keeps it
-separate from unit suite in CI).
+Leave it uncommitted on the implementation branch (the main loop commits; do not push;
+`pytestmark = pytest.mark.functional` keeps it separate from unit suite in CI). Do not dispatch other
+agents (never self-dispatch principal-reviewer or any test agent); do not create a PR. Report back only.

@@ -64,3 +64,8 @@ dropdown enumerates all levels explicitly (not a group + slot field). Budget edi
 rate fields from the existing record. Source form uses progressive disclosure per candidate source
 (direct/referral/vendor — spec §10.5). Status dropdowns show only the spec-allowed subset (Open /
 In-Progress / On-Hold for positions; interview-specific statuses in the candidates/interviews module).
+
+**Output:** implement on the current branch, run `tsc --noEmit`, `eslint`, and the frontend tests, and verify
+the golden path in the browser against the live stack where possible, pasting the key command output and stating
+UNVERIFIED for any check you did not run. Leave changes uncommitted (the main loop commits); do not push. Do not
+dispatch other agents (never self-dispatch principal-reviewer or any test agent); do not create a PR. Report back only.

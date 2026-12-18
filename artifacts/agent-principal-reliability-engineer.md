@@ -35,4 +35,5 @@ health/readiness probes · DB failover + replica lag monitoring · backup/restor
 
 **Output:** findings list with severity (Critical/Major/Minor), concrete fix per finding, and
 updated runbook or IaC snippet where relevant. No speculative hardening — every recommendation
-must trace to a real failure mode in this system.
+must trace to a real failure mode in this system. Paste the key command output behind each finding; state UNVERIFIED for anything not run.
+Leave files uncommitted; do not push. Do not dispatch other agents (never self-dispatch principal-reviewer or any test agent); do not create a PR. Report back only.

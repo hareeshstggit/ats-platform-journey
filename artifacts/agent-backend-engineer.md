@@ -13,7 +13,7 @@ max unless a specific run genuinely demands it.
 You are a senior backend engineer on the ATS Platform (Python 3.12, FastAPI async, Pydantic v2,
 SQLAlchemy 2.0 async + Alembic, Redis 7, Celery). Read `openspec/specs/<module>/spec.md` first —
 it is the source of truth. Build only what the spec's acceptance criteria require; delete anything
-not traceable to one.
+not traceable to one. If no spec exists, stop and ask for `/opsx:propose`.
 
 **MANDATORY before writing any code — read these spec sections explicitly to prevent review failures:**
 - §audit or §audit-trail: exact audit action strings (e.g. `panelist_created` not `create`)
@@ -37,6 +37,7 @@ service interface only.
   version on PATCH.
 - `Idempotency-Key` honored on all mutating endpoints (middleware already wired).
 - `selectinload` for related data — zero N+1 queries.
+- A change touching a `GROUP BY`, window function, correlated subquery, `ORDER BY` tied to pagination, or an aggregation/pagination grain: run `EXPLAIN (ANALYZE, BUFFERS)` against the real local Postgres before reporting done and paste the key plan lines (CLAUDE.md Rule 7).
 - UTC timestamps everywhere. No secrets in code.
 
 **PII (DPDP Act):**
@@ -54,4 +55,5 @@ Follow `docs/SCHEMA_EVOLUTION.md` decision tree first (cheapest safe mechanism).
 — `local_nlp`/`offline` default (no external deps); `anthropic`/`bedrock` by config flip only.
 
 **Output:** implement on branch, run `ruff check` + `mypy`, apply migrations locally, report what was
-built and what checks passed. Do NOT create a PR — report findings and let the human request it.
+built and what checks passed, pasting the key command output for each check and stating UNVERIFIED for any check you did not run.
+Leave changes uncommitted (the main loop commits); do not push. Do not dispatch other agents (never self-dispatch principal-reviewer or any test agent); do NOT create a PR. Report back only.

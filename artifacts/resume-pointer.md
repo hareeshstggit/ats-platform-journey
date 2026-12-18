@@ -10,6 +10,11 @@ below before doing anything else.
 <details>
 <summary><strong>History index — click to expand (newest first, jump to any entry)</strong></summary>
 
+- 2026-12-18 — **ATS RESUMED; governance port DONE (PR #291, #293, #295 merged; main e64c4d0; archive PR follows).** Delivery guard,
+  `governance-ci.yml` and register flips are live; change archived, specs `reviewer-gate`, `delivery-process`, `delivery-guard` now in
+  `openspec/specs/`. Open: Compass-side follow-ups (task 5.2, `docs/CROSS_PROJECT_SYNC.md`), BACKLOG section 10 (GP-8 mypy failure,
+  14-day clock to 2027-01-01; GP-10 baseline burn-down), and the `.claude/CLAUDE.md` Part VIII public-mirror sync (user asked for it
+  after PR 3; reported pending until done).
 - 2026-10-26 — **ATS PROJECT PARKED by user request** — focus shifts to Project-Compass for "the next
   couple of days until we have a working prototype"; resume ATS only when the user says to. Nothing
   was in flight; this is a clean park, not an interruption.

@@ -33,6 +33,7 @@ narrative, only current state.
 - 7. Tech debt — dependencies & secrets
 - 8. NFR
 - 9. Feature backlog
+- 10. Governance port follow-ups
 - How items move through this doc
 
 ---
@@ -45,9 +46,9 @@ narrative, only current state.
    G15c-G19 series is closed except G15c/G17 (already-parked, low-urgency, unrelated to today).
 2. **Process root-cause + concrete measures (2026-09-03) — DONE, in `.claude/CLAUDE.md`.** 4
    new binding sections: review-round & script-verification discipline; debt-escalation &
-   pre-investigation discipline; proactive deviation flagging (the 10-dimension standing duty);
+   pre-investigation discipline; proactive deviation flagging (the 11-dimension standing duty);
    coverage-gate risk-impact caveat (keeps the 80% gate fixed, but a red gate is a hard blocker
-   only if the specific uncovered delta touches one of the 10 dimensions — tracked debt
+   only if the specific uncovered delta touches one of the 11 dimensions — tracked debt
    otherwise). Plus the branch-protection process substitute (no plan upgrade — a
    `pr-status-summary` CI job + a merge-gating process rule).
 3. **Bucket (b) — FIXED 2026-09-03, branch `fix/bucket-b-category-rank-fixture`, review in
@@ -2670,6 +2671,23 @@ policy question (see PRIORITY item 4) remains open from this whole arc.
   revoke/deactivate distinction) — explicitly scoped out when the user was asked to
   choose between "simple link-only" and "full admin CRUD incl. role-granting" for
   §10.4's "inline add approver form." Build as its own future task when prioritized.
+
+---
+
+## 10. Governance port follow-ups (change `port-compass-governance`, opened 2026-12-18)
+
+PRs 1 to 3 of the port (#291, #293, #295, merged 2026-12-18: docs, harness, guard) are archived in `openspec/changes/archive/2026-12-18-port-compass-governance/`. The rows below are what the port deliberately leaves for later; each needs its own spec and the user's go-ahead.
+
+- 🔴 **GP-1 `memory/resume-pointer.md` cleanup.** 5,101 lines, far past what a restore-from-pointer read can use. Reduce to a current-state pointer, move history to an archive file. Own item, own spec.
+- 🔴 **GP-2 `.claude/CLAUDE.md` size reduction** (about 1,300 lines loaded every turn). Only after the reviewer guard (PR 3) lands, so the register tags prove nothing was dropped. Own spec.
+- 🔴 **GP-3 Guards for workflow, coverage and `pyproject` settings** (Compass-style stale-config checks: a test reading a document a workflow `paths` list does not re-include, duplicate YAML keys, `addopts` coverage target drift). Own spec after PR 3.
+- 🔴 **GP-4 Tool-version pins.** `mypy>=1.10`, `deptry>=0.20` and `pytest-cov>=5.0` are floating lower bounds; pin exact versions the way the CI uses them so a local run equals CI.
+- 🔴 **GP-5 Legacy `BR-nnn` id resolution in the stale-docs guard.** (a) Map each legacy bare `BR-nnn` id to its module spec (the delivery-guard spec requires this map before the guard can resolve them). (b) The first run found 8 namespaced ids with no defining requirement (BR-ORG-001, BR-SKIP-001, BR-SKIP-005, BR-SUM-001..005), now held in the stale-docs baseline (BR-DG-004f, 40 findings); either define them in the specs or retire the citations, then lower the baseline.
+- 🔴 **GP-6 Glossary practice.** Sibling project keeps a glossary (md + pdf) updated whenever an abbreviation is introduced; decide whether ATS adopts it.
+- 🔴 **GP-8 mypy fails on a fresh Linux install (found by the first `scripts/ci_dryrun.sh` run, 2026-12-18).** `mypy .` reports 7 errors in `backend/app/workers/celery_app.py` (`kombu` does not export `Queue` as typed; 6 `no-untyped-call`) with the dependency versions pip resolves today; the last green `backend-ci` run on `main` was 2026-10-22, so the next backend PR will likely fail `typecheck`. `kombu` and `celery` are not pinned in `backend/pyproject.toml` (see GP-4). This is a bug fix: goes through `cavecrew-investigator` (root cause, check the resolved versions), a builder, then `principal-reviewer`; it is not part of the governance port. Raise it before the next backend PR. CI-blocking class: 14-day clock from 2026-12-18 (CLAUDE.md debt-escalation), surface to the user by 2027-01-01 for a scheduling decision.
+- 🔴 **GP-9 Route-tree default-deny guard test.** The updated `security-review` skill asks for a test that walks the whole route tree (mounts, sub-routers, websockets) and proves every non-public route depends on authentication; no such test exists in `backend/` yet, so each security review will flag it. Own small item: backend-engineer plus unit tests, then `principal-reviewer`.
+- 🔴 **GP-10 stale-docs baseline burn-down.** `backend/app/scripts/delivery_guard/baseline.json` holds 704 existing findings (429 functions over 40 lines, 144 files over 300 lines, 78 headers that do not name an imported module, 40 undefined cited ids, 12 undocumented public functions, 1 module without docstring). The guard is shrink-only: touching a baselined file does not excuse a new finding, and fixing one forces the entry down. Pay the debt down per module in later items; each fix lowers the baseline in the same PR. Includes deciding whether BR-DG-004e should apply outside `app/modules/` (17 findings in `main.py`, `shared/outbox.py`, `workers/celery_app.py`, two seed scripts).
+- 🔴 **GP-7 Public Pages mirror sync after PR 1 to 3 merge** (CLAUDE.md Part VIII): reported pending with the changed-file list; done only on the user's instruction.
 
 ---
 

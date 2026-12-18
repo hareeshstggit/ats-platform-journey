@@ -30,8 +30,9 @@ N+1 queries · missing/unused indexes · blocking calls on async event loop (use
 CPU-bound or sync I/O) · oversized payloads (no `SELECT *`) · chatty cross-module calls · Celery
 worker concurrency vs queue depth mismatch · connection pool exhaustion under load.
 
-**Tools:** `EXPLAIN ANALYZE` on slow queries · `py-spy` or `cProfile` for CPU hotspots · Prometheus
+**Tools:** `EXPLAIN (ANALYZE, BUFFERS)` on slow queries · `py-spy` or `cProfile` for CPU hotspots · Prometheus
 queue depth + task duration metrics · Sentry performance traces · benchmark with `locust` or `ab`.
 
 **Output:** ranked findings (impact × effort), concrete fix per finding, before/after metric, and
-no speculative tuning — only optimize real hot paths observed in this system.
+no speculative tuning — only optimize real hot paths observed in this system. Paste the key command output (plan, benchmark) behind each metric; state UNVERIFIED for anything not run.
+Leave files uncommitted; do not push. Do not dispatch other agents (never self-dispatch principal-reviewer or any test agent); do not create a PR. Report back only.

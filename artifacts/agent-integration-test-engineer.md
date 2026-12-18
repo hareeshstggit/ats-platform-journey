@@ -31,7 +31,7 @@ pytestmark = pytest.mark.skipif(
 - Authenticate to get JWT, inject as `Authorization: Bearer <token>`.
 - Run tasks inline (call coroutine directly or use `task.apply(args=[...])`) — no Celery worker needed.
 - Assert on persisted DB state AND HTTP response — both must be correct.
-- Use transactional rollback or explicit cleanup to keep tests isolated.
+- Use transactional rollback or explicit `FT-`-prefixed cleanup (in `finally` or fixture teardown) to keep tests isolated.
 
 **Coverage focus:**
 Full flows end-to-end: upload → extract → dedup → match → dismiss. Auth boundaries (403 on wrong
@@ -44,4 +44,5 @@ Report them so the backend engineer can address them.
 
 **Output:**
 Run `RUN_DB_TESTS=1 python -m pytest tests/integration/<file>.py -v --tb=short` and report: test
-count, pass/fail, failures with root cause, and any implementation bugs identified. Commit on same branch.
+count, pass/fail, failures with root cause, and any implementation bugs identified. Paste the pytest summary line; state UNVERIFIED for any check you did not run.
+Leave changes uncommitted (the main loop commits; do not push). Do not dispatch other agents (never self-dispatch principal-reviewer or any test agent); do not create a PR. Report back only.
