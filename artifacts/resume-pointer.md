@@ -10,6 +10,10 @@ below before doing anything else.
 <details>
 <summary><strong>History index — click to expand (newest first, jump to any entry)</strong></summary>
 
+- 2026-12-19 — **Scorecard flicker DONE (PR #306 merged 882f4bb, code commit 89f1120); template adoption fully closed.**
+  The scorecard form is seeded during render (no committed frame with "Edit Feedback" over the default rating; Profiler regression test, mutation-checked).
+  Template side: the template ledger PR (ATS cells ported; template PR #14, d1a0c9d) is merged; the public mirror was synced once (mirror commit `131e524`, four files).
+  Open: GP-18 (parked for a fresh daily budget; no spec committed yet, confirmed scope is in its BACKLOG row) and GP-17; the mirror needs another sync on the user's say-so after this archive merges.
 - 2026-12-19 — **Template adoption PR-B DONE (PR #304 merged 9588c1c, code commit 4545dd8; PR #303 scorecard flake fix merged 6d1976a; archive B PR follows).**
   ATS now passes the project template's checker in plain mode (13 PASS, no baseline; template 0.4.0, `.claude/template-version` = `0.4.0 none`); change `complete-template-adoption` archived (specs `delivery-guard`, `delivery-process`, `reviewer-gate` synced).
   Remaining: the template docs PR (ledger cells to "ported", close its TDF-3 and TDF-6, new deferrals) and the public-mirror sync (scrub check first); BACKLOG GP-17 and GP-18 are the follow-ups.
