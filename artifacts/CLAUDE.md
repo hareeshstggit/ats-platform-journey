@@ -46,6 +46,7 @@ Claude Code reads this before EVERY task. All generated code complies.
 - NFR compliance checklist
 
 **Part VII — Provenance, Git & Release**
+- Standard delivery flow
 - Agent provenance & review gate
 - Git (incl. Branch-protection process substitute, Paired archive-PR merge authorization, GitHub Actions minutes usage check)
 
@@ -628,7 +629,8 @@ Tier by the ACTUAL risk of the change under review, not by which role is reviewi
   not a frontmatter change) when the change being reviewed matches ANY of: a database migration/
   schema/enum/RLS-policy touch; auth/permissions/role-scope logic; financial logic (offers,
   compensation, billing), compliance or PII handling, or an audit-log emission; a change to `.claude/**`,
-  `openspec/config.yaml`, the token playbook or the process specs (`reviewer-gate`, `delivery-process`, `delivery-guard`); a cross-module contract change (Rule 6 above);
+  `openspec/config.yaml`, the token playbook, the process specs (`reviewer-gate`, `delivery-process`, `delivery-guard`), or the template guard, checker and
+  governance workflow (`scripts/check_compliance.py`, `scripts/compliance/**`, `scripts/delivery_guard/**`, `.github/workflows/governance-ci.yml`); a cross-module contract change (Rule 6 above);
   a `GROUP BY`/window-function/correlated-subquery/pagination-grain change (Rule 7 above); or a
   re-review of a change that already drew one CHANGES-REQUESTED round at sonnet tier (a 2nd sonnet
   round hoping to catch what the 1st missed is never the right move — escalate instead).
@@ -744,7 +746,8 @@ verification that should happen BEFORE an action didn't.
    PR/commit ("swept N real instances") — its absence is the tell that this was skipped.
 2. [RV-49] **APPROVE-WITH-NITS → fix inline + self-verify.** No `principal-reviewer` re-dispatch unless
    the nit fix itself surfaces a new Major/Critical.
-3. [RV-89] **3-round cap on CI/tooling scripts** (`backend/app/scripts/` incl. `delivery_guard/`, `scripts/ci_dryrun.sh`, CI workflow files): after 3
+3. [RV-89] **3-round cap on CI/tooling scripts** (`backend/app/scripts/` incl. `delivery_guard/`, the template core `scripts/check_compliance.py`,
+   `scripts/compliance/` and `scripts/delivery_guard/`, `scripts/ci_dryrun.sh`, CI workflow files): after 3
    consecutive CHANGES-REQUESTED on the same file, STOP and ask the user to continue or
    ship-with-tracked-debt. Never self-authorize a 4th round.
 4. [RV-27] **Confirm the DDL target before running it.** Before any `alembic stamp`/`upgrade` or raw
@@ -935,9 +938,13 @@ This mandate cannot be lifted by any number of user requests, explicit or otherw
   obligation in this file carries an inline `[RV-nn]` tag (or `[RV-none]` where it is not a gate duty). ATS-only rows use ids `RV-501` and up.
 - [RV-68] **Mandate sync.** Any change to this file, an agent, a skill or `.claude/settings.json` updates the register and the reviewer file in the SAME PR,
   or the PR body states "Reviewer gate: no gate impact" with the reason; the reviewer inspects every tag added or changed in the diff.
+- [RV-68] **Keep-current (generic or project-specific).** A mandate edit (a new or changed binding mandate, guardrail, agent, skill, harness improvement or
+  good practice) states in its PR body either "generic" with the port PR link to the project template or the
+  deferral id (the template's `docs/CROSS_PROJECT_SYNC.md` ledger and this project's BACKLOG), or "project-specific" with a reason; without that statement the
+  reviewer fails the RV-68 row. `docs/CROSS_PROJECT_SYNC.md` lists the participating projects, every generic item and its status.
 - [RV-77] **Verdict validation.** Every review of a change that will be committed carries the gate table (a row for every `PRE` register row); spec-phase
-  reviews and read-only audits state only the tier line. Before it commits, requests a merge or reports an approval, the main loop runs, from `backend/`,
-  `python -m app.scripts.delivery_guard.verdict_check <verdict-file> --changed-paths <porcelain-file>` (`--committed-paths <name-only-file>` for
+  reviews and read-only audits state only the tier line. Before it commits, requests a merge or reports an approval, the main loop runs, from the
+  repository root, `python -m scripts.delivery_guard.verdict_check <verdict-file> --changed-paths <porcelain-file>` (`--committed-paths <name-only-file>` for
   `git diff --name-only` output), treats a failing verdict as not given, and the PR body
   records "Verdict validated: yes".
 - [RV-48] **Tier.** The tier required by the `TT-1`..`TT-9` table in `.claude/agents/principal-reviewer.md` (the authority; the escalation list in the Model tier mandate above mirrors it) equals the tier run; every verdict states it.
@@ -1036,14 +1043,13 @@ both workflows. Run `gh api users/<owner>/settings/billing/usage` per the existi
 usage-check practice before any CI-triggering batch; the three rules below close the concrete waste
 found this session:
 1. Any commit whose diff is confined to `.md` files, OpenSpec artifacts, or other pure [RV-61][RV-86]
-   documentation/bookkeeping (no code, config, test, or CI-workflow file touched) MUST include
-   `[skip ci]` in its commit subject — GitHub Actions honors this and never triggers the workflow,
-   so a doc-only commit costs zero CI minutes instead of a full run. EXCEPTIONS: (a) a commit touching a
-   document a CI workflow reads (defined by the `paths` lists of the workflows as they stand, which include
-   `.claude/**`, `openspec/**` and the token playbook through `governance-ci.yml`) carries
-   no tag; (b) the LAST (tip) commit of a push or pull request that also contains a commit CI must run on
-   carries no tag, because GitHub decides skipping from the tip commit and a tagged tip silently suppresses
-   every check of the whole pull request (four incidents, see the notes in `backend-ci.yml`); (c) the tag
+   documentation/bookkeeping (no code, config, test, or CI-workflow file touched) MAY include
+   `[skip ci]` in its commit subject, but only when it is NOT the tip commit of its push or pull request: the
+   governance workflow has no path filter (it runs the compliance gate and the repository-wide secret scan on every
+   push, a short standard-library job), and GitHub decides skipping from the tip commit, so a tagged tip silently
+   suppresses every check of the whole pull request (four incidents, see the notes in `backend-ci.yml`) and would let a
+   documentation-only change delete a required file or add a secret unchecked. RULES: (a) a commit touching a document a
+   CI workflow reads carries no tag; (b) the LAST (tip) commit of a push or pull request NEVER carries the tag; (c) the tag
    appears only in the subject and is never quoted anywhere else in a message (detection is a substring
    match over the whole message): prose says "skip-ci tag".
 2. The instant a fix is independently confirmed wrong (a reviewer refutes it, re-reading the [RV-61][RV-86]
@@ -1082,7 +1088,7 @@ much of it was avoidable with more verification done before the first push, not 
    that IS catchable locally before spending a single real CI minute discovering it.
    `scripts/ci_dryrun.sh` (added in the harness PR) runs the backend jobs on Linux in a container so
    environment-parity defects show before the real CI run; once the governance guard exists, its
-   `stale-docs` check is part of the local set.
+   `stale-docs` check, `python scripts/check_compliance.py .` and `python -m scripts.delivery_guard.reviewer_gate` are part of the local set.
 2. **Review the diff before the push it belongs to, not after a CI failure surfaces what review [RV-60][RV-86]
    would have caught.** Dispatch `principal-reviewer` (and any needed specialist) against the
    local, unpushed diff — reading files and running local commands doesn't need Actions. Fix
@@ -1184,6 +1190,16 @@ this section names the outcome each one is actually protecting:
 
 ## Part VII — Provenance, Git & Release
 
+### Standard delivery flow (mirror of the user-level file, binding)
+The user-level file (`~/.claude/CLAUDE.md`) is the source and wins on any difference; the compliance checker compares this mirror with it when that file is present.
+1. [RV-29] Spec first (OpenSpec): propose, `spec.md` (requirements with Given/When/Then), `design.md`, `tasks.md`; clarify scope with the user before building.
+2. [RV-52][RV-46] Build with the project's specialist agents, never ad hoc in the main loop for bug fixes.
+3. [RV-37] QA in order: unit tests, functional tests (hard gate), integration tests.
+4. [RV-48][RV-50] `principal-reviewer` is the single merge-readiness gate (sonnet/high by default, opus for risky changes or any re-review after CHANGES-REQUESTED); fix nits inline; ask the user before a 3rd review round.
+5. [RV-84][RV-64] Commit only after APPROVE or APPROVE-WITH-NITS, with the provenance trailers.
+6. [RV-88][RV-75] Push the branch and open the PR in the same turn; branch per feature, never `main`; subagents never commit, push or open PRs.
+7. [RV-71] The user merges: never without an explicit instruction for that PR in that turn; the paired-archive authorization below is the only exception.
+
 ### Agent provenance & review gate (binding)
 [RV-64] Every change records WHO produced it and HOW it was verified, so traceability is durable and
 versioned — not buried in chat. This is enforced in the SAME change, never after:
@@ -1218,10 +1234,9 @@ at $0:
    without an explicit override. Before running `gh pr merge` (or advising the user it's safe
    to), check `gh pr checks <PR>` first; if anything is red, surface it and ask, on the same
    footing as the 3-request override pattern — a single "merge it" does not override a red
-   check. "No checks reported" is acceptable only when no workflow's `paths` filter matches the
-   PR's changed files (the PR body states that match check); it is red when any filter matches.
-   ATS has code paths no workflow covers (`scripts/`, `.claude/settings.json`), so the test is by
-   path, not by PR kind.
+   check. "No checks reported" is red for every pull request: `governance-ci.yml` has no path
+   filter and always runs, so an absent report means the workflow did not run or the PR is not the one
+   being merged.
 2. [RV-58] **Visibility booster.** `backend-ci.yml` and `frontend-ci.yml` each carry a
    `pr-status-summary` job (`needs:` all of that workflow's real jobs, `if: always()`) that
    posts/updates one PR comment summarizing every job's result as a single ✅/❌ line —
@@ -1233,7 +1248,7 @@ at $0:
 Every backlog item ships as a main PR plus a paired archive PR (spec sync, OpenSpec change archive, resume-pointer, BACKLOG row flip).
 The user's explicit "merge PR #N" for a main PR also authorizes merging that item's archive PR; no second approval is asked.
 1. [RV-71] **Trigger:** only that explicit instruction for the main PR; raising a PR is not approval, and no PR-body line creates or cancels it.
-2. [RV-71][RV-84][RV-48] **Sequence, same turn:** `gh pr checks <main>` green (by the path rule above) → merge main → `git checkout main && git pull` → build the
+2. [RV-71][RV-84][RV-48] **Sequence, same turn:** `gh pr checks <main>` green → merge main → `git checkout main && git pull` → build the
    archive branch, have `principal-reviewer` review it at the tier the register requires, commit after the verdict, push, open the archive
    PR → wait for its checks → merge it → pull → report both merges → stop (one item, one stop). A red check on either PR, a failed archive
    review, or the turn ending first lapses the authorization: fix through the normal flow and ask.

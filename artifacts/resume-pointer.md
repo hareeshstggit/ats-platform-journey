@@ -10,6 +10,19 @@ below before doing anything else.
 <details>
 <summary><strong>History index — click to expand (newest first, jump to any entry)</strong></summary>
 
+- 2026-12-19 — **Template adoption PR-B DONE (PR #304 merged 9588c1c, code commit 4545dd8; PR #303 scorecard flake fix merged 6d1976a; archive B PR follows).**
+  ATS now passes the project template's checker in plain mode (13 PASS, no baseline; template 0.4.0, `.claude/template-version` = `0.4.0 none`); change `complete-template-adoption` archived (specs `delivery-guard`, `delivery-process`, `reviewer-gate` synced).
+  Remaining: the template docs PR (ledger cells to "ported", close its TDF-3 and TDF-6, new deferrals) and the public-mirror sync (scrub check first); BACKLOG GP-17 and GP-18 are the follow-ups.
+- 2026-12-19 — **Template adoption PR-0 and PR-A DONE (PR #300 GP-8 mypy fix, merged 7d3322e; PR #301 GP-15 + GP-16, merged b915af2; archive A PR follows).**
+  `.gitattributes` and the delivery-flow section are in; `compliance-baseline.json` has 10 baselined gaps; `backend-ci` typecheck is green on `main`.
+  Next: PR-B = GP-11, GP-12, TDF-6, GP-14 on branch `dev/template-adoption-b` from `main`, then archive B (the one `openspec archive`), a template docs PR
+  and the public-mirror sync; the change is now archived at `openspec/changes/archive/2026-12-19-complete-template-adoption/` (`tasks.md` has the ticks).
+- 2026-12-19 — **ATS template sync DONE (PR #298 merged; main f10854f; archive PR follows).** ATS is a participant in the project
+  template (`docs/CROSS_PROJECT_SYNC.md` "Participating projects"); the RV-68 mandate-sync row now requires the PR body to say "generic" (template
+  port PR or deferral id) or "project-specific" (reason); `compliance-baseline.json` records the 12 open template gaps, shrink-only (spec
+  `delivery-process` BR-DP-010). Change `adopt-template-sync` archived, specs `reviewer-gate` and `delivery-process` synced (v1.1). Open: BACKLOG
+  GP-11, GP-12, GP-14, GP-15, GP-16 (GP-13 done), each its own item on the user's go-ahead; the public-mirror sync of `.claude/CLAUDE.md`,
+  `.claude/agents/principal-reviewer.md` and `docs/BACKLOG.md` is pending the user's say-so.
 - 2026-12-18 — **ATS RESUMED; governance port DONE (PR #291, #293, #295 merged; main e64c4d0; archive PR follows).** Delivery guard,
   `governance-ci.yml` and register flips are live; change archived, specs `reviewer-gate`, `delivery-process`, `delivery-guard` now in
   `openspec/specs/`. Open: Compass-side follow-ups (task 5.2, `docs/CROSS_PROJECT_SYNC.md`), BACKLOG section 10 (GP-8 mypy failure,
