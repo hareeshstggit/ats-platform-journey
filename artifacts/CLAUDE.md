@@ -1255,8 +1255,8 @@ The user's explicit "merge PR #N" for a main PR also authorizes merging that ite
 3. [RV-71] **Scope:** only that item's archive PR, opened in that turn. It may touch only `openspec/specs/`, `openspec/changes/`, `docs/BACKLOG.md`,
    `docs/LOCAL_DEV.md` and `memory/resume-pointer.md` (not `docs/SCHEMA_CHANGE.md`, whose entry ships with its migration); any other path
    voids it for that PR: ask.
-4. [RV-505] **Not covered:** the public-mirror sync of Part VIII ("no other action"): after the archive merge it is reported as pending with the list
-   of changed mirrored files and done only on the user's instruction. No commit is ever pushed directly to `main`.
+4. [RV-505] **Not covered:** any other action. The public-mirror push of Part VIII is NOT covered by this merge authorization; it runs under its own standing
+   user-level authorization ("Public journey mirror sync", 2026-12-20) before the merge report, inside "one item, one stop". No commit is ever pushed directly to `main`.
 
 #### GitHub Actions minutes — usage check is mandatory, not optional (binding — added 2026-08-02)
 
@@ -1291,38 +1291,31 @@ incident played out.
 
 ## Part VIII — External Sharing & UX/UI
 
-### External-sharing artifact sync (binding — added 2026-07-30)
+### External-sharing artifact sync (binding — added 2026-07-30; automatic push standing-authorized 2026-12-20)
 
-The public GitHub Pages repo `hareeshstggit/ats-platform-journey` (a separate, standalone
-repo — `isFork: false`, `parent: null`, zero git relationship to this repo) mirrors
-`ONBOARDING.md` plus 18 real, full, un-condensed reference files for external/cross-org
-sharing (`ShareOnboardingGuide`'s Claude-org-scoped link only reaches STG/STG Labs
-accounts — this Pages site is the only channel that works for anyone outside that org).
-A stale mirror defeats the entire point of a "hardcopy for reuse" — a recipient opening
-the public URL must always see what's actually on `main` today, not a snapshot from
-whenever the mirror was last built.
+The public GitHub Pages repo `hareeshstggit/ats-platform-journey` (a separate, standalone repo — `isFork: false`, `parent: null`, zero git relationship to this repo)
+mirrors `ONBOARDING.md` (rendered as `index.html`, with a generated "Live facts" table and `artifacts/LIVE_FACTS.json`) plus 17 real, full, un-condensed reference files
+for external/cross-org sharing (`ShareOnboardingGuide`'s Claude-org-scoped link only reaches STG/STG Labs accounts — this Pages site is the only channel that works for anyone
+outside that org). A stale mirror defeats the point of a "hardcopy for reuse": a recipient opening the public URL must see what is on `main` today. The mirrored files are:
+`.claude/CLAUDE.md`, `docs/ARCHITECTURE.md`, `docs/SCHEMA_EVOLUTION.md`, `docs/SCHEMA_CHANGE.md`, `openspec/specs/positions/spec.md`, `.claude/rules/ats-ux-ui-guardrails.md`,
+`docs/BACKLOG.md`, `docs/TOKEN_OPTIMIZATION_PRACTICE.md`, `docs/EXECUTION_METHODOLOGY.html` and all 8 `.claude/agents/*.md` files (`memory/resume-pointer.md` is not mirrored: it is private
+project history). The single source of this list is the manifest constant in `scripts/journey/manifest.py`; spec `journey-site`.
 
-[RV-505] **Rule:** after EVERY PR merge to `main`, check whether the merge touched any of the 18
-mirrored files or `ONBOARDING.md` itself:
+[RV-505] **Rule:** after EVERY merge to `main` in this repository or in the template repository, after the paired archive PR of the item, and as the first step of every session in
+either, run `python scripts/journey_sync.py check` (variables `JOURNEY_TEMPLATE_DIR` and `JOURNEY_MIRROR_DIR`; the script refuses to run unless it and its decisions file equal
+`origin/main`). When it reports stale entries, run `publish` in the same turn, without asking: it reads only `origin/main`, copies files byte-for-byte, rebuilds `index.html` and the live
+facts, deletes mirror files that left the manifest, scrubs the complete set for private names, emails and local paths, pushes ONE normal commit (never `--force`) and verifies the Pages build
+and every file's hash. This is a standing authorization of the user-level file ("Public journey mirror sync", 2026-12-20), separate from the paired-archive merge authorization.
 
-- `.claude/CLAUDE.md`, `docs/ARCHITECTURE.md`, `docs/SCHEMA_EVOLUTION.md`, [RV-505]
-  `docs/SCHEMA_CHANGE.md`, `openspec/specs/positions/spec.md`,
-  `.claude/rules/ats-ux-ui-guardrails.md`, `docs/BACKLOG.md`, `memory/resume-pointer.md`,
-  `docs/TOKEN_OPTIMIZATION_PRACTICE.md`, `docs/EXECUTION_METHODOLOGY.md`, all 8
-  `.claude/agents/*.md` files.
-- If yes: re-copy the changed file(s) byte-perfect (`git show main:<path>` — never [RV-505]
-  hand-retype, avoids transcription risk on large files), and if `ONBOARDING.md` itself
-  changed, rebuild `index.html` (`npx marked --gfm` + the existing styled wrapper), then
-  commit and push to `ats-platform-journey`'s `main` branch. GitHub Pages auto-rebuilds
-  on push — no separate Pages-API call needed after the first-time setup.
-- If no referenced file changed: no action needed for that merge. [RV-505]
+[RV-505] **Stops:** a scrub hit, a failed Pages build or a hash mismatch stops the run: report it, never retry, override or force. The owner decides a scrub hit by an entry in
+`docs/journey-scrub-decisions.json`, in a PR whose body carries `Scrub decision: owner <date>`. Every merge report carries one line:
+`Journey mirror: current | published <commit> | stopped by scrub (<n> hits)`. Guarantee: current at the end of every merge turn and at the start of the next session; a merge made in
+the repository's web page is caught at the next session (a scheduled action is backlog row GP-20). Full mechanism and incident history (why gist-hosting was tried and rejected — GitHub forces
+`text/plain`+`nosniff` on all raw gist content; the 2026-09-23 Pages outage that kept a 200 while the build failed) are in the durable memory `project_external-sharing-github-pages.md`.
 
-[RV-505] After the merge (and, for an item with a paired archive PR, after that merge) the mirror sync is reported as PENDING with the list of
-changed mirrored files and is done on the user's instruction (it pushes to a separate public repo, so it does not ride on a merge
-authorization). It is not skipped: an unreported stale mirror is a defect. Full mechanism, incident history (why gist-hosting
-was tried and rejected — GitHub forces `text/plain`+`nosniff` on all raw gist content,
-verified via `curl -I`), and the exact build steps are recorded in the durable memory
-`project_external-sharing-github-pages.md`.
+[RV-506] **Journey impact (binding — added 2026-12-20).** A PR that adds a playbook changelog or benchmark row, bumps the template version, adds or changes a binding mandate or a register
+row, or changes a context-management mechanism (the always-loaded files, the pointer, the memory index, the compaction rules) updates the matching section of `ONBOARDING.md` in the same PR
+or states `Journey impact: no impact — <reason>` in the PR body. An ordinary feature PR is not on this list. Generated figures are never edited by hand.
 
 ### ATS UX/UI guardrail
 
