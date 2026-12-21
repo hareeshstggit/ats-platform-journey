@@ -1310,7 +1310,7 @@ and every file's hash. This is a standing authorization of the user-level file (
 [RV-505] **Stops:** a scrub hit, a failed Pages build or a hash mismatch stops the run: report it, never retry, override or force. The owner decides a scrub hit by an entry in
 `docs/journey-scrub-decisions.json`, in a PR whose body carries `Scrub decision: owner <date>`. Every merge report carries one line:
 `Journey mirror: current | published <commit> | stopped by scrub (<n> hits)`. Guarantee: current at the end of every merge turn and at the start of the next session; a merge made in
-the repository's web page is caught at the next session (a scheduled action is backlog row GP-20). Full mechanism and incident history (why gist-hosting was tried and rejected — GitHub forces
+the repository's web page is caught at the next session or by the daily scheduled run `.github/workflows/journey-sync.yml` (spec journey-site BR-JS-011). Full mechanism and incident history (why gist-hosting was tried and rejected — GitHub forces
 `text/plain`+`nosniff` on all raw gist content; the 2026-09-23 Pages outage that kept a 200 while the build failed) are in the durable memory `project_external-sharing-github-pages.md`.
 
 [RV-506] **Journey impact (binding — added 2026-12-20).** A PR that adds a playbook changelog or benchmark row, bumps the template version, adds or changes a binding mandate or a register
