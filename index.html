@@ -859,72 +859,215 @@ and an ungoverned one: not that mistakes never happen, but that every mistake th
 repeat.</p>
 <h2>11. Token-optimized development — a binding discipline, not a suggestion</h2>
 <p>Compute cost is real money against real value delivered. This project treats it as a governed discipline with its own living
-playbook (<code>docs/TOKEN_OPTIMIZATION_PRACTICE.md</code>, excerpted in §3.10 below), 15 dated versions since 2026-06-18 (version 1.0 to 1.14, measured 2026-12-20
+playbook (<code>docs/TOKEN_OPTIMIZATION_PRACTICE.md</code>, excerpted in §3.10 below), 16 dated versions since 2026-06-18 (version 1.0 to 1.15, measured 2026-12-20
 from its changelog), not an occasional cost-cutting pass.</p>
-<p><strong>What was measured and what was estimated.</strong> Most savings below are <em>estimates</em> from the playbook&#39;s cost-benchmark table (ATS Platform, June 2026): the table says
-so itself and asks for console numbers to replace them. Where this page has a <em>measured</em> number, it says &quot;measured&quot; and names its source.</p>
+<p><strong>What was measured and what was estimated.</strong> Three labels are used on this page, and every figure carries one of them with a date. <em>Measured</em> means counted from a file or
+from the per-call usage that Claude Code records in its session transcripts (input, cache-write, cache-read and output tokens of every model call). <em>Estimated</em> means derived
+from a stated basis, such as an older playbook benchmark or arithmetic on measured numbers. <em>Not measured</em> means no run compares the mechanism with and without it; the row says
+how it could be measured. Dollars are never read from a bill: they are tokens multiplied by the list price below, so they are <em>estimated</em> even when the tokens are <em>measured</em>.
+A subscription plan changes what you pay, not how many tokens a mechanism saves, so compare the token column first.</p>
+<p><strong>List prices used (the vendor&#39;s published price table, <code>platform.claude.com/docs/en/about-claude/pricing</code>, read 2026-12-21; US dollars per million tokens).</strong></p>
+<table>
+<thead>
+<tr>
+<th>Model (list price, measured by reading the vendor&#39;s price page 2026-12-21)</th>
+<th>Fresh input</th>
+<th>Cache write (5 min)</th>
+<th>Cache write (1 h)</th>
+<th>Cache read</th>
+<th>Output</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Opus 5.5</td>
+<td>$4</td>
+<td>$5</td>
+<td>$8</td>
+<td>$0.20</td>
+<td>$20</td>
+</tr>
+<tr>
+<td>Sonnet 5.5</td>
+<td>$2</td>
+<td>$2.50</td>
+<td>$4</td>
+<td>$0.10</td>
+<td>$10</td>
+</tr>
+</tbody></table>
+<p><strong>One item, metered (the change that added these sections and its archive, built on 2026-12-20; the session transcripts read on 2026-12-21, the main loop counted through 2026-12-21 00:00 UTC although the item itself ended about 2026-12-20 19:35 UTC; dollars at the list prices above, the main loop&#39;s cache writes priced as 1-hour writes and the subagents&#39; as 5-minute writes, as their transcripts record).</strong></p>
+<table>
+<thead>
+<tr>
+<th>Role (measured 2026-12-21 from transcripts)</th>
+<th>Model</th>
+<th>Model calls</th>
+<th>Tokens processed (including cache reads)</th>
+<th>Cost at list price</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Main loop (orchestration, content, rules)</td>
+<td>Sonnet</td>
+<td>211</td>
+<td>47,706,148</td>
+<td>$9.24</td>
+</tr>
+<tr>
+<td>Script build (one specialist agent)</td>
+<td>Sonnet</td>
+<td>54</td>
+<td>9,471,654</td>
+<td>$3.04</td>
+</tr>
+<tr>
+<td>Spec review (one reviewer, two rounds)</td>
+<td>Opus</td>
+<td>33</td>
+<td>4,012,380</td>
+<td>$2.36</td>
+</tr>
+<tr>
+<td>Build and archive review (one reviewer, five rounds)</td>
+<td>Opus</td>
+<td>54</td>
+<td>10,537,512</td>
+<td>$7.04</td>
+</tr>
+<tr>
+<td>Total</td>
+<td></td>
+<td>352</td>
+<td>71,727,694</td>
+<td>$21.68</td>
+</tr>
+</tbody></table>
+<p>The cost ledger&#39;s own best-effort figure for the same item was about $52 (estimated at the time, 2026-12-21), 2.4 times the metered $21.68: ledger estimates run high,
+which keeps the daily cap safe and leaves calibrating them against transcripts as open work.</p>
+<p><strong>The mechanisms: what is used, how it is used, and what each contributed.</strong> &quot;What is used&quot; names the files, settings, agents, skills or plugins a reader needs to put the
+mechanism in place; every row is a text file or a setting, so it copies to another project.</p>
 <table>
 <thead>
 <tr>
 <th>Mechanism</th>
-<th>What it does</th>
-<th>Effect</th>
+<th>What is used</th>
+<th>How it is used</th>
+<th>Tokens</th>
+<th>Dollars at list price</th>
 <th>Basis</th>
 </tr>
 </thead>
 <tbody><tr>
-<td>Route to the most specific agent (D1)</td>
-<td>A lookup goes to a read-only locator, a bounded edit to a small builder, UI to the UI agent</td>
-<td>Wrong-agent fallback about $20–25 vs about $12–15, about 35–40% less; the read-only locator about 60% fewer tokens than a general explorer</td>
-<td>estimated, Jun 2026</td>
+<td>Prompt caching with a small, stable prefix</td>
+<td>Claude Code&#39;s automatic prompt cache (platform behaviour, not a project setting); <code>.claude/CLAUDE.md</code> and the agent files as the stable prefix, changed in batches</td>
+<td>Every call re-reads the unchanged prefix and history at the cache-read rate, so the prefix must stay small and rarely edited</td>
+<td>98.8% of the main loop&#39;s input-side tokens were cache reads (46,909,193 of 47,479,862)</td>
+<td>The reads cost $4.69; the same tokens billed as fresh input would be $93.82, and the cache writes cost another $2.28. That is what the platform&#39;s caching does for this workload; the project&#39;s own part, keeping the prefix small and stable, is not measured</td>
+<td>tokens measured, dollars estimated, the project&#39;s part not measured, 2026-12-21</td>
+</tr>
+<tr>
+<td>Context tiers: the register outside the always-loaded file</td>
+<td><a href="artifacts/agent-principal-reviewer.md"><code>.claude/agents/principal-reviewer.md</code></a> holds the register rows; <a href="artifacts/CLAUDE.md"><code>.claude/CLAUDE.md</code></a> carries only <code>[RV-nn]</code> and <code>[TT-n]</code> tags; the guard in <code>scripts/delivery_guard</code> fails CI on drift</td>
+<td>The reviewer reads the rows on demand; every other call never carries them</td>
+<td>25,630 bytes, about 10,700 tokens, kept out of every call (bytes measured; tokens estimated at 2.39 bytes per token, one file&#39;s ratio)</td>
+<td>Over this item&#39;s 211 main-loop calls: about $0.23 at the Sonnet cache-read rate, about $0.45 at Opus; the 103,205-byte always-loaded file that remains costs about $0.91 over the same calls</td>
+<td>measured sizes, estimated tokens and dollars, 2026-12-21</td>
+</tr>
+<tr>
+<td>Path-scoped rules</td>
+<td><a href="artifacts/ats-ux-ui-guardrails.md"><code>.claude/rules/ats-ux-ui-guardrails.md</code></a> with a <code>paths</code> list in its frontmatter</td>
+<td>The rulebook loads only when a frontend file is read or edited; the UI agent reads it explicitly</td>
+<td>31,817 bytes, about 13,300 tokens, not loaded in a backend or documentation session</td>
+<td>About $0.28 over 211 calls at the Sonnet cache-read rate</td>
+<td>measured size, estimated tokens and dollars, 2026-12-21</td>
+</tr>
+<tr>
+<td>Model and effort pinning</td>
+<td><code>model:</code> and <code>effort:</code> in the frontmatter of every <code>.claude/agents/*.md</code> (builders, tests and UI on Sonnet; the two audit specialists on Opus); the tier triggers <code>[TT-n]</code> in the register</td>
+<td>A dispatch uses the agent&#39;s pinned model; the main loop raises one dispatch to Opus only for a risky change</td>
+<td>No change in tokens; the Opus list price is exactly twice the Sonnet price per token</td>
+<td>Not measured for this item: an unpinned agent inherits its parent&#39;s model and the parent ran on Sonnet, so the build would have cost the same $3.04. What a pin prevents is inheriting an Opus or an unavailable model, as in the 2026-07-08 incident (about $15 to $20 wasted, estimated, playbook D9). The two Opus reviewers cost $9.40 and ran on Opus because the change touched binding rules</td>
+<td>tokens measured, saving not measured, incident estimated Jul 2026, 2026-12-21</td>
+</tr>
+<tr>
+<td>Most specific agent, and work delegated to subagents</td>
+<td>The eight <code>.claude/agents/*.md</code>, the Caveman plugin&#39;s read-only locator, builder and reviewer agents, and a dispatch brief whose first line forbids self-dispatch</td>
+<td>Lookups go to a read-only locator, builds, tests and reviews to specialists; the main loop receives a report, not the files</td>
+<td>24,021,546 tokens were processed in subagents while the main loop processed 47,706,148 and received only their reports</td>
+<td>Not measured as a saving: delegation moves tokens out of the main loop&#39;s context, it does not remove them; the playbook&#39;s older figure of about 60% fewer tokens for the locator (estimated, Jun 2026) stands as an estimate. Measure it by running one lookup both ways</td>
+<td>tokens measured, saving not measured, 2026-12-21</td>
+</tr>
+<tr>
+<td>Resume the reviewer, do not restart it</td>
+<td>The <code>principal-reviewer</code> agent, resumed with a message that carries only the delta and the evidence</td>
+<td>After fixes, the same reviewer is messaged again instead of a new one started</td>
+<td>Spec review: round 2 used 7 model calls against 26 in round 1. Build review: 8 against 34. Archive review: 3 against 9</td>
+<td>Round 1 to round 2 at list price: $1.76 to $0.60, $3.07 to $1.73, $1.94 to $0.30 (the delta round with its one-row follow-up). A fresh re-review would cost at least about a first round, so about $4.14 avoided over the three</td>
+<td>measured per round, avoided cost estimated (the fresh baseline was not run), 2026-12-21</td>
+</tr>
+<tr>
+<td>Cost alerts, one daily cap and a ledger</td>
+<td>The cost-alert rule in <code>.claude/CLAUDE.md</code>, the shared cap section and the ledger <code>~/.claude/cost-ledger.md</code> in the user-level rulebook</td>
+<td>An estimate before a task, the actual after, the practice named; a stop before the cap is passed</td>
+<td>No tokens saved directly: it makes spend visible</td>
+<td>The ledger&#39;s about $52 for this item against $21.68 metered shows the estimates are conservative, so the cap is safe and over-cautious</td>
+<td>tokens measured, dollars estimated, 2026-12-21</td>
+</tr>
+<tr>
+<td>Prose compression</td>
+<td>The Caveman plugin (a session-start hook sets the mode; <code>/caveman lite</code>, <code>full</code> or <code>ultra</code>) and playbook rule D7</td>
+<td>Filler words are dropped from replies; code, commits and pull request text stay normal</td>
+<td>Visible prose was 8% of this item&#39;s output characters (31,841 of 380,811, the rest being tool inputs), so the mechanism can touch at most that share</td>
+<td>Output cost $2.26 of the $9.24 main-loop cost; a 15% to 25% cut of the prose share is about $0.03 to $0.05 (estimated, an upper bound)</td>
+<td>characters measured, dollars estimated, 2026-12-21</td>
+</tr>
+<tr>
+<td>Spec-first discipline and skills</td>
+<td>The Superpowers plugin 6.0.2 (its <code>using-superpowers</code> skill, 5,899 bytes, is injected at every session start) and the OpenSpec commands</td>
+<td>Before any build: a spec exists, so dispatch against it, or none exists, so brainstorm and propose first</td>
+<td>The injected skill is about 2,470 tokens per session (estimated at 2.39 bytes per token)</td>
+<td>Injection costs about $0.05 over 211 calls at the Sonnet cache-read rate (estimated); its saving is not measured. For scale, four review rounds of this item ended in CHANGES-REQUESTED, costing the reviewer $1.76, $0.60, $3.07 and $1.94 (measured), before any rework</td>
+<td>cost measured and estimated, saving not measured, 2026-12-21</td>
+</tr>
+<tr>
+<td>Engineering and architecture mandates</td>
+<td>The engineering mandate in <code>.claude/CLAUDE.md</code> (minimal code, functions up to 40 lines, files up to 300 lines), the layering rule and the code map <code>docs/ARCHITECTURE.md</code> (25,351 bytes, about 10,600 tokens)</td>
+<td>Agents read the map before searching; the limits keep every file read small</td>
+<td>Not measured: no run compares a lookup with and without the map</td>
+<td>Not measured. Measure it by running one lookup task with and without the map and comparing the call counts</td>
+<td>not measured, 2026-12-21</td>
 </tr>
 <tr>
 <td>Spec pre-read before building (D2)</td>
-<td>The orchestrator reads the spec&#39;s roles, error codes and audit strings before dispatching a builder</td>
-<td>A preventable CHANGES-REQUESTED cycle, about $10–15, avoided</td>
-<td>estimated, Jun 2026</td>
+<td><code>openspec/specs/&lt;capability&gt;/spec.md</code>, read by the orchestrator for roles, error codes and audit strings</td>
+<td>Read before a builder is dispatched</td>
+<td>A preventable CHANGES-REQUESTED cycle avoided</td>
+<td>About $10 to $15 per avoided cycle (estimated, Jun 2026); the measured reviewer cost of one rejected round this item was $0.60 to $3.07</td>
+<td>estimated Jun 2026, reviewer cost measured 2026-12-21</td>
 </tr>
 <tr>
 <td>Skills for mechanical work (D3)</td>
-<td>Commit messages and PR summaries come from a skill, not free-form</td>
-<td>About $1–2 per commit vs about $0.20</td>
+<td>The <code>commit-message</code> and <code>summarize-changes</code> skills in <code>.claude/skills/</code></td>
+<td>A commit message or PR summary comes from the skill, not free-form</td>
+<td>A short fixed procedure instead of a long free-form draft</td>
+<td>About $1 to $2 per commit free-form against about $0.20 with the skill (estimated, Jun 2026)</td>
 <td>estimated, Jun 2026</td>
 </tr>
 <tr>
 <td>Scoped audits (D5)</td>
-<td>State modules and dimensions before any broad review</td>
-<td>About $30–40 vs about $12–18, about 55–65% less</td>
+<td>A brief that names the modules and dimensions, and the <code>architecture-review</code> skill</td>
+<td>State the scope before any broad review</td>
+<td>Fewer files read per audit</td>
+<td>About $30 to $40 against about $12 to $18, about 55% to 65% less (estimated, Jun 2026)</td>
 <td>estimated, Jun 2026</td>
-</tr>
-<tr>
-<td>Model and effort pinning (D8, D11, D13)</td>
-<td>Every agent pins <code>model:</code> and <code>effort:</code>; opus only for risk</td>
-<td>Avoids reruns on the wrong model (the incident below)</td>
-<td>recorded incident, Jul 2026</td>
-</tr>
-<tr>
-<td>Prose compression (D7)</td>
-<td>Filler words dropped from every response, code unchanged</td>
-<td>About 15–25% fewer output tokens</td>
-<td>estimated, playbook v1.0 (2026-06-18)</td>
-</tr>
-<tr>
-<td>Cost alerts before and after every task (D4, D15)</td>
-<td>Estimate, actual and the practice applied are stated every task</td>
-<td>Spend becomes visible per task; evidence for this table accrues</td>
-<td>measured: the ledger lines</td>
 </tr>
 <tr>
 <td>One progress record per item (D6)</td>
-<td>Pointer entry and backlog row ride in the item&#39;s archive PR</td>
-<td>A phase-docs rollup about $5–7 vs about $0.15, about 97% less</td>
+<td>The pointer entry and the backlog row, in the item&#39;s archive PR</td>
+<td>One record per merged item, in a batch, instead of a rollup per phase</td>
+<td>A rollup of many documents avoided</td>
+<td>About $5 to $7 against about $0.15, about 97% less (estimated, Jun 2026)</td>
 <td>estimated, Jun 2026</td>
-</tr>
-<tr>
-<td>Resume the reviewer, do not restart it</td>
-<td>A re-review after fixes resumes the same reviewer with the delta only</td>
-<td>See the measured example below</td>
-<td>measured, 2026-12-20</td>
 </tr>
 </tbody></table>
 <p><strong>Example:</strong> <em>a full module build, with and without the discipline (ATS Platform, playbook v1.0, 2026-06-18).</em> About $80–100 without it and about $30–45 with
@@ -932,15 +1075,13 @@ it, about 55–60% less (estimated: a mechanism-based estimate after one $100 se
 <p><strong>Example:</strong> <em>a model-availability failure (ATS Platform, playbook v1.3, 2026-07-08).</em> An agent override pointed at a model that was not available, and the
 run was redone from scratch on the correct model for about 110,000 tokens, about $15–20 wasted (estimated, as recorded in playbook D9). The fix became two
 rules: pin <code>model:</code> explicitly on every agent (D8) and verify an overridden model once per session (D9).</p>
-<p><strong>Example:</strong> <em>resuming the reviewer instead of restarting it (ATS PR #308, measured 2026-12-20).</em> The first opus review round of a spec used 140,533 tokens, 29 tool
-calls and about 8 minutes; the delta-scoped second round, resuming the same reviewer, used 32,651 additional tokens (173,184 total less 140,533), 9 tool calls and
-about 2 minutes (the subagent usage reports of the two rounds). The re-review cost 23% of the first round&#39;s tokens.</p>
+<p><strong>Example:</strong> <em>resuming the reviewer instead of restarting it (ATS PR #308, measured 2026-12-21).</em> The first opus review round of the spec made 26 model calls and cost
+$1.76 at list price; the delta-scoped second round, resuming the same reviewer, made 7 calls and cost $0.60, 34% of the first (counted from the reviewer&#39;s transcript usage). The
+subagent report&#39;s own total of 140,533 tokens and then 32,651 more, 23%, counts new tokens only, a different measure from the billed usage, which also re-reads the
+cached context on every call; the billed ratio is the one that sets the cost.</p>
 <p><strong>Example:</strong> <em>one daily cap across all projects (playbook v1.13, 2026-12-18).</em> The cap moved from per-project figures to one figure held at user level, with a
 one-line-per-task ledger, <code>~/.claude/cost-ledger.md</code> (date, project, task, estimate, actual) that every cost alert reads and appends to. The ledger is the measured source for later benchmark
 rows; its entries are best-effort estimates, and the page says so rather than presenting them as metered.</p>
-<p><strong>Two installed tools this project leans on.</strong> <em>Caveman mode</em> compresses prose (the 15–25% row above, estimated 2026-06-18). <em>Superpowers&#39; skill-invocation discipline</em> forces a fork before
-any build: a spec exists, so dispatch against it, or none exists, so brainstorm and propose first. It is the upstream fix for the costliest failure measured on
-this project, a preventable review-rejection cycle.</p>
 <p><strong>Why it repeats across projects, and why it lasts.</strong></p>
 <ul>
 <li>The mechanisms are text in files, not skills of one person: the template repository (§14) carries the playbook, the agent pins and the cost-alert rule, so a new project starts with them and an existing project receives a change through the sync ledger (§13).</li>
@@ -1443,7 +1584,7 @@ job, reproducing the exact masking pattern the mandate exists to close.
 <p><em>End of reference copies — real, dated content pulled from the live repository.
 Reuse, adapt, or build your own version of any of it.</em></p>
 <h2>Live facts (generated)</h2>
-<p>Measured by a script from the merged sources at 2026-12-20T19:24:29Z; counts, sizes in bytes, dates and commit hashes only.</p>
+<p>Measured by a script from the merged sources at 2026-12-21T10:19:10Z; counts, sizes in bytes, dates and commit hashes only.</p>
 <table>
 <tr><th>Fact</th><th>Value</th></tr>
 <tr><td>Template version</td><td>0.4.0</td></tr>
@@ -1461,8 +1602,8 @@ Reuse, adapt, or build your own version of any of it.</em></p>
 <tr><td>On-demand resume pointer, bytes (ATS)</td><td>400848</td></tr>
 <tr><td>On-demand backlog, bytes (ATS)</td><td>355412</td></tr>
 <tr><td>On-demand resume pointer, bytes (template repository)</td><td>3575</td></tr>
-<tr><td>Source commit (ATS)</td><td>45c9a5f77ca1dd5c4026bc97450ae72672c47b66</td></tr>
+<tr><td>Source commit (ATS)</td><td>fedc5c7c0140900ada4cce614829ec69b77e9037</td></tr>
 <tr><td>Source commit (template repository)</td><td>d1a0c9d179ac713b87d841f649784d8b37e5d859</td></tr>
-<tr><td>Generated (UTC)</td><td>2026-12-20T19:24:29Z</td></tr>
+<tr><td>Generated (UTC)</td><td>2026-12-21T10:19:10Z</td></tr>
 </table>
 <div class="footer">Generated by Claude Code &middot; ATS Platform — STG Labs &middot; Baseline v2.2 (11-Jun-2026)</div></body></html>
